@@ -37,7 +37,7 @@ final class OnWindowDetectedTest: XCTestCase {
             ),
         ]
 
-        await tryOnWindowDetected(detected) // todo: tryOnWindowDetected must not be called manually in tests
+        await runOnWindowDetected(ifConventional: detected) // todo: tryOnWindowDetected must not be called manually in tests
 
         assertEquals((Workspace.get(byName: "b").rootTilingContainer.children.singleOrNil() as? Window)?.windowId, 2)
         assertEquals((workspaceA.rootTilingContainer.children.singleOrNil() as? Window)?.windowId, 1)
@@ -53,7 +53,7 @@ final class OnWindowDetectedTest: XCTestCase {
         ]
         let original = Rect(topLeftX: 50, topLeftY: 60, width: 400, height: 300)
         let window = TestWindow.new(id: 1, parent: focus.workspace.rootTilingContainer, rect: original)
-        await tryOnWindowDetected(window)
+        await runOnWindowDetected(ifConventional: window)
         let destination = Workspace.get(byName: "b")
         assertTrue(window.parent === destination.floatingWindowsContainer)
         assertFalse(destination.isVisible)
@@ -76,7 +76,7 @@ final class OnWindowDetectedTest: XCTestCase {
         let original = Rect(topLeftX: 50, topLeftY: 60, width: 400, height: 300)
         let window = TestWindow.new(id: 1, parent: workspace.floatingWindowsContainer, rect: original)
 
-        await tryOnWindowDetected(window)
+        await runOnWindowDetected(ifConventional: window)
         try await workspace.layoutWorkspace()
 
         assertEquals(try await window.getAxRect(.nonCancellable), original)
