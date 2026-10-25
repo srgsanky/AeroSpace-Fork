@@ -36,9 +36,11 @@ struct FrozenContainer: Sendable {
 struct FrozenWindow: Sendable {
     let id: UInt32
     let weight: CGFloat
+    let stickyAnchor: StickyWindowAnchor?
 
     @MainActor init(_ window: Window) {
         id = window.windowId
+        stickyAnchor = window.stickyAnchor
         weight = getWeightOrNil(window) ?? 1
     }
 }

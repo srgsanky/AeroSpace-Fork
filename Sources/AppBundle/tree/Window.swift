@@ -6,6 +6,8 @@ open class Window: TreeNode, Hashable {
     let app: any AbstractApp
     var lastFloatingSize: CGSize?
     var isAccent: Bool = false
+    var stickyAnchor: StickyWindowAnchor?
+    var isSticky: Bool { stickyAnchor != nil }
     /// Monotonic session-local ordering assigned by `StashedWindows` while this window is stashed.
     var stashOrder: UInt64? = nil
     var isFullscreen: Bool = false
@@ -55,7 +57,8 @@ enum LayoutReason: Equatable {
 }
 
 extension Window {
-    var isFloating: Bool { // todo drop. It will be a source of bugs when sticky is introduced
+    /// Normal floating layout includes sticky windows; native states temporarily suspend it.
+    var isFloating: Bool {
         switch windowParentCases {
             case .floatingWindowsContainer: true
             case .macosFullscreenWindowsContainer: false
@@ -78,6 +81,7 @@ extension Window {
     func returnToTiling(on workspace: Workspace, _ cm: CancellationMode) async throws {
         lastFloatingSize = (try? await getAxSize(cm)) ?? lastFloatingSize
         isAccent = false
+        stickyAnchor = nil
         try await relayoutWindow(on: workspace, cm, forceTile: true)
     }
 

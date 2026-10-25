@@ -280,6 +280,13 @@ include::aerospace-stash-picker.adoc[tags=synopsis]
 include::aerospace-stash-picker.adoc[tags=purpose]
 include::aerospace-stash-picker.adoc[tags=body]
 
+== sticky
+
+include::aerospace-sticky.adoc[tags=synopsis]
+
+include::aerospace-sticky.adoc[tags=purpose]
+include::aerospace-sticky.adoc[tags=body]
+
 == subscribe
 ----
 include::aerospace-subscribe.adoc[tags=synopsis]

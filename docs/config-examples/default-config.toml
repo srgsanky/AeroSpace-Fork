@@ -125,6 +125,9 @@ gaps.outer.right =      0
     # See: https://nikitabobko.github.io/AeroSpace/commands#accent
     ctrl-alt-c = 'accent'
 
+    # Pin a window and reserve space on this monitor across workspace changes
+    ctrl-alt-s = 'sticky'
+
     # See: https://nikitabobko.github.io/AeroSpace/commands#stash
     ctrl-alt-shift-h = 'stash'
     ctrl-alt-h = 'stash-picker'
@@ -238,8 +241,7 @@ gaps.outer.right =      0
     f = ['layout floating tiling', 'mode main'] # Toggle between floating and tiling layout
     backspace = ['close-all-windows-but-current', 'mode main']
 
-    # sticky is not yet supported https://github.com/nikitabobko/AeroSpace/issues/2
-    #s = ['layout sticky tiling', 'mode main']
+    s = ['sticky', 'mode main'] # Toggle monitor-local sticky floating
 
     alt-shift-h = ['join-with left', 'mode main']
     alt-shift-j = ['join-with down', 'mode main']

@@ -21,6 +21,18 @@ With one or more active external displays attached, press and release <kbd>⌥ O
 
 The first use with a new external-display configuration asks for confirmation and restores the built-in display after 15 seconds if it is not confirmed. AeroSpace also restores it when the last external display disconnects or AeroSpace stops unexpectedly.
 
+## Sticky reserved-space windows
+
+The active config now includes this binding under `[mode.main.binding]` (also included in the repository default):
+
+```toml
+ctrl-alt-s = 'sticky'
+```
+
+Control + Option + S pins the focused window to its current monitor across workspace switches. Tiled windows resize around its reserved space, rather than appearing underneath it. Oversized or overlapping pins are fitted into a right-hand half-screen panel. It does not follow focus to other monitors and is not always-on-top. Toggle again to release the reserved space and leave an ordinary floating window. `sticky on` and `sticky off` are also available from the CLI.
+
+See [the isolated debug tryout](dev-docs/sticky-windows-tryout.md) to test without changing your installed app or active config.
+
 ## Stashed windows
 
 AeroSpace calls per-window hiding **stashing**. This is distinct from macOS hiding an entire application.

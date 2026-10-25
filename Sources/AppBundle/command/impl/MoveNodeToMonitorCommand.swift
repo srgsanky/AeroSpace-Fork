@@ -28,6 +28,7 @@ struct MoveNodeToMonitorCommand: Command {
                     focusFollowsWindow: args.focusFollowsWindow,
                     failIfNoop: args.failIfNoop,
                     index: index,
+                    keepSticky: true,
                 )
             case .failure(let msg):
                 return .fail(io.err(msg))

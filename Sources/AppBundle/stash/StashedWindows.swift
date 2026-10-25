@@ -25,6 +25,7 @@ enum StashedWindows {
 
         let wasFocused = focus.windowOrNil == window
         window.isAccent = false
+        window.stickyAnchor = nil
         window.isFullscreen = false
         nextOrder &+= 1
         window.stashOrder = nextOrder
@@ -71,6 +72,7 @@ enum StashedWindows {
     /// Used only by frozen-world restoration after a transient loss of Accessibility data.
     static func restoreFrozenMembership(_ window: Window, workspace: Workspace, order: UInt64) {
         window.isAccent = false
+        window.stickyAnchor = nil
         window.stashOrder = order
         nextOrder = max(nextOrder, order)
         window.bind(to: workspace.stashedWindowsContainer, adaptiveWeight: WEIGHT_DOESNT_MATTER, index: INDEX_BIND_LAST)
@@ -171,6 +173,7 @@ enum WindowState: String {
     case tiled
     case floating
     case accented
+    case sticky
     case stashed
     case macosNativeMinimized = "macos_native_minimized"
     case macosNativeFullscreen = "macos_native_fullscreen"
@@ -183,7 +186,7 @@ extension Window {
     var windowState: WindowState {
         switch windowParentCases {
             case .tilingContainer: .tiled
-            case .floatingWindowsContainer: isAccent ? .accented : .floating
+            case .floatingWindowsContainer: isSticky ? .sticky : isAccent ? .accented : .floating
             case .stashedWindowsContainer: .stashed
             case .macosMinimizedWindowsContainer: .macosNativeMinimized
             case .macosFullscreenWindowsContainer: .macosNativeFullscreen

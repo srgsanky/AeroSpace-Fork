@@ -110,6 +110,8 @@ struct RunSessionGuard: Sendable {
 
 @MainActor
 func refreshModel_nonCancellable() async {
+    gcMonitors()
+    StickyWindows.reconcile()
     if refreshSessionEvent?.isFocusFollowsMouse == true {
         await checkOnFocusChangedCallbacks_nonCancellable()
     } else {
@@ -186,6 +188,9 @@ private func layoutWorkspaces() async throws {
     let monitorToOptimalHideCorner = Dictionary(uniqueKeysWithValues: monitors.map {
         ($0.rect.topLeftCorner, optimalHideCorner(for: $0, among: monitors))
     })
+
+    // Native-state normalization can just have returned a sticky window to floating.
+    StickyWindows.reconcile()
 
     // Re-park stashed windows first so monitor changes cannot expose them during visible layout.
     await StashedWindows.reconcileParking()

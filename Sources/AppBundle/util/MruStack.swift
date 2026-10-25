@@ -15,6 +15,17 @@ final class MruStack<T: Equatable>: Sequence {
         mruNode = Node(value, mruNode)
     }
 
+    /// Register an automatically transferred window without treating it as newly focused.
+    func appendAsLeastRecent(_ value: T) {
+        remove(value)
+        guard var tail = mruNode else {
+            mruNode = Node(value)
+            return
+        }
+        while let next = tail.next { tail = next }
+        tail.next = Node(value)
+    }
+
     @discardableResult
     func remove(_ value: T) -> Bool {
         var prev: Node<T>? = nil

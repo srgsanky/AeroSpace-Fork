@@ -40,6 +40,7 @@ let subcommandDescriptions = [
     ["  split", "Split focused window"],
     ["  stash-picker", "Pick and restore a stashed window"],
     ["  stash", "Stash a window without using macOS minimize or application hide"],
+    ["  sticky", "Pin a window to its monitor and reserve space across workspace changes"],
     ["  subscribe", "Subscribe to AeroSpace events and receive notifications via socket"],
     ["  summon-workspace", "Move the requested workspace to the focused monitor."],
     ["  swap", "Swaps the focused window with another window."],

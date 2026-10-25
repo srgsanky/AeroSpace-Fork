@@ -64,11 +64,12 @@ struct FrozenWorkspace: Sendable {
         _ = topLeftCornerToMonitor[frozenWorkspace.monitor.topLeftCorner]?
             .singleOrNil()?
             .setActiveWorkspace(workspace)
-        for frozenWindow in frozenWorkspace.floatingWindows {
-            MacWindow.get(byId: frozenWindow.id)?.bindAsFloatingWindow(to: workspace)
-        }
-        for frozenWindow in frozenWorkspace.macosUnconventionalWindows { // Will get fixed by normalizations
-            MacWindow.get(byId: frozenWindow.id)?.bindAsFloatingWindow(to: workspace)
+        for frozenWindow in frozenWorkspace.floatingWindows + frozenWorkspace.macosUnconventionalWindows {
+            // Unconventional native states will be fixed by normalization.
+            if let window = MacWindow.get(byId: frozenWindow.id) {
+                window.bindAsFloatingWindow(to: workspace)
+                window.stickyAnchor = frozenWindow.stickyAnchor
+            }
         }
         // Bind oldest first so the container's MRU stack preserves the frozen newest-first ordering.
         for stashed in frozenWorkspace.stashedWindows.reversed() {

@@ -84,6 +84,8 @@ extension CmdArgs {
                 command = StashCommand(args: self as! StashCmdArgs)
             case .stashPicker:
                 command = StashPickerCommand(args: self as! StashPickerCmdArgs)
+            case .sticky:
+                command = StickyCommand(args: self as! StickyCmdArgs)
             case .subscribe:
                 return .failure("subscribe is not supported in the eval", EXIT_CODE_TWO)
             case .summonWorkspace:

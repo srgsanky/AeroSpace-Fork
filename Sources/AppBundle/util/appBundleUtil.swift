@@ -100,7 +100,8 @@ extension CGPoint {
 
     var vectorLength: CGFloat { sqrt(x * x + y * y) }
 
-    var monitorApproximation: Monitor { monitors.minByOrDie { distance(toOuterFrame: $0.rect) } }
+    // Display reconfiguration may briefly report no screens while focus callbacks still run.
+    var monitorApproximation: Monitor { monitors.minBy { distance(toOuterFrame: $0.rect) } ?? mainMonitor }
 
     var withYAxisFlipped: CGPoint {
         consuming get {

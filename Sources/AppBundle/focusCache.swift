@@ -4,6 +4,8 @@
 ///                      (from nativeFocused to lastKnownNativeFocusedWindowId)
 /// Alternative names: takeFocusFromMacOs, syncFocusFromMacOs
 @MainActor func updateFocusCache(_ nativeFocused: Window?) async {
+    gcMonitors()
+    StickyWindows.reconcile()
     if nativeFocused?.parent is MacosPopupWindowsContainer {
         return
     }

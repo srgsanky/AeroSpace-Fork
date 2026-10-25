@@ -30,7 +30,7 @@ struct MoveNodeToWorkspaceCommand: Command {
 }
 
 @MainActor
-func moveWindowToWorkspace(_ window: Window, _ targetWorkspace: Workspace, _ io: CmdIo, focusFollowsWindow: Bool, failIfNoop: Bool, index: Int = INDEX_BIND_LAST) -> BinaryExitCode {
+func moveWindowToWorkspace(_ window: Window, _ targetWorkspace: Workspace, _ io: CmdIo, focusFollowsWindow: Bool, failIfNoop: Bool, index: Int = INDEX_BIND_LAST, keepSticky: Bool = false) -> BinaryExitCode {
     if window.isStashed { return .fail(io.err(stashedWindowCommandError(window))) }
     if window.nodeWorkspace == targetWorkspace {
         return switch failIfNoop {
@@ -43,5 +43,10 @@ func moveWindowToWorkspace(_ window: Window, _ targetWorkspace: Workspace, _ io:
         ? targetWorkspace.floatingWindowsContainer
         : targetWorkspace.rootTilingContainer
     window.bind(to: targetContainer, adaptiveWeight: WEIGHT_AUTO, index: index)
+    if keepSticky {
+        StickyWindows.moveToMonitor(window, targetWorkspace.workspaceMonitor)
+    } else {
+        window.stickyAnchor = nil
+    }
     return .from(bool: focusFollowsWindow ? window.focusWindow() : true)
 }

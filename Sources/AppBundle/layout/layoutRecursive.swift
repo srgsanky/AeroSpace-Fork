@@ -8,7 +8,8 @@ extension Workspace {
         // If monitors are aligned vertically and the monitor below has smaller width, then macOS may not allow the
         // window on the upper monitor to take full width. rect.height - 1 resolves this problem
         // But I also faced this problem in monitors horizontal configuration. ¯\_(ツ)_/¯
-        try await layoutRecursive(rect.topLeftCorner, width: rect.width, height: rect.height - 1, virtual: rect, LayoutContext(self))
+        let context = try await LayoutContext(self)
+        try await layoutRecursive(rect.topLeftCorner, width: rect.width, height: rect.height - 1, virtual: rect, context)
     }
 }
 
@@ -20,7 +21,10 @@ extension TreeNode {
             case .workspace(let workspace):
                 lastAppliedLayoutPhysicalRect = physicalRect
                 lastAppliedLayoutVirtualRect = virtual
-                try await workspace.rootTilingContainer.layoutRecursive(point, width: width, height: height, virtual: virtual, context)
+                let tiling = context.tilingRect
+                if tiling.width > 0 && tiling.height > 0 {
+                    try await workspace.rootTilingContainer.layoutRecursive(tiling.topLeftCorner, width: tiling.width, height: max(0, tiling.height - 1), virtual: tiling, context)
+                }
                 try await workspace.floatingWindowsContainer.layoutRecursive(point, width: width, height: height, virtual: virtual, context)
             case .floatingWindowsContainer(let container):
                 for window in container.children.filterIsInstance(of: Window.self) {
@@ -60,11 +64,19 @@ extension TreeNode {
 private struct LayoutContext {
     let workspace: Workspace
     let resolvedGaps: ResolvedGaps
+    let tilingRect: Rect
+    let fullscreenRectWithoutOuterGaps: Rect
 
     @MainActor
-    init(_ workspace: Workspace) {
+    init(_ workspace: Workspace) async throws {
         self.workspace = workspace
         self.resolvedGaps = ResolvedGaps(gaps: config.gaps, monitor: workspace.workspaceMonitor)
+        // Keep at least one point between pins and tiles to absorb AX pixel rounding.
+        let gap = CGSize(width: max(1, resolvedGaps.inner.horizontal), height: max(1, resolvedGaps.inner.vertical))
+        let plan = try await StickyWindows.prepareLayout(on: workspace, gap: gap)
+        self.tilingRect = plan.tilingRect
+        self.fullscreenRectWithoutOuterGaps = StickyLayout.availableRect(in: workspace.workspaceMonitor.visibleRect,
+                                                                         excluding: plan.frames, gap: gap) ?? plan.tilingRect
     }
 }
 
@@ -72,6 +84,7 @@ extension Window {
     @MainActor
     fileprivate func layoutFloatingWindow(_ context: LayoutContext) async throws {
         let workspace = context.workspace
+        if isSticky { return } // Already fitted and reserved before tiling in LayoutContext.
         if isAccent {
             let frame = accentFrame(
                 in: workspace.workspaceMonitor.visibleRectPaddedByOuterGaps,
@@ -108,9 +121,13 @@ extension Window {
 
     @MainActor
     fileprivate func layoutFullscreen(_ context: LayoutContext) {
-        let monitorRect = noOuterGapsInFullscreen
-            ? context.workspace.workspaceMonitor.visibleRect
-            : context.workspace.workspaceMonitor.visibleRectPaddedByOuterGaps
+        let monitorRect: Rect = if parent is TilingContainer {
+            noOuterGapsInFullscreen ? context.fullscreenRectWithoutOuterGaps : context.tilingRect
+        } else {
+            noOuterGapsInFullscreen
+                ? context.workspace.workspaceMonitor.visibleRect
+                : context.workspace.workspaceMonitor.visibleRectPaddedByOuterGaps
+        }
         setAxFrame(monitorRect.topLeftCorner, CGSize(width: monitorRect.width, height: monitorRect.height))
     }
 }

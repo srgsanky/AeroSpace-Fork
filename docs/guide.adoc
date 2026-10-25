@@ -424,6 +424,11 @@ The floating window parent container is determined as the smallest tiling contai
 
 This technique eliminates the need for an additional binding for focusing floating windows.
 
+To keep a floating window on its monitor across workspace changes, use
+xref:commands.adoc#sticky[sticky]. Sticky windows reserve space from normal tiles, so the
+workspace resizes around them. They do not follow focus to other monitors and are not
+always-on-top over ordinary floating or native fullscreen windows.
+
 [#emulation-of-virtual-workspaces]
 == Emulation of virtual workspaces
 

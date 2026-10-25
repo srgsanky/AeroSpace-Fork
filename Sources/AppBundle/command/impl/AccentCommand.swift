@@ -30,6 +30,7 @@ struct AccentCommand: Command {
             if !window.isFloating {
                 window.bindAsFloatingWindow(to: target.workspace)
             }
+            window.stickyAnchor = nil
             window.isAccent = true
         }
         return .succ

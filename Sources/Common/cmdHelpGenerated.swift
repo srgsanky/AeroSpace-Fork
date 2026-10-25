@@ -160,6 +160,9 @@ let stash_picker_help_generated = """
 let stash_help_generated = """
     USAGE: stash [-h|--help] [--window-id <window-id>] [--fail-if-noop]
     """
+let sticky_help_generated = """
+    USAGE: sticky [-h|--help] [--window-id <window-id>] [on|off|toggle]
+    """
 let subscribe_help_generated = """
     USAGE: subscribe [-h|--help] [--all] [--no-send-initial] [<event>...]
     """

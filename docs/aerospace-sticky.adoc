@@ -1,0 +1,82 @@
+= aerospace-sticky(1)
+include::util/man-attributes.adoc[]
+:manname: aerospace-sticky
+// tag::purpose[]
+:manpurpose: Pin a window to its monitor and reserve space across workspace changes
+// end::purpose[]
+
+== Synopsis
+[verse]
+// tag::synopsis[]
+aerospace sticky [-h|--help] [--window-id <window-id>] [on|off|toggle]
+
+// end::synopsis[]
+
+== Description
+
+// tag::body[]
+{manpurpose}
+
+With no argument, toggles sticky mode. `on` and `off` are idempotent.
+Enabling sticky mode pins the window on its current monitor and reserves its rectangle.
+Normal tiled windows resize into the largest remaining rectangular area, instead of being
+laid out underneath the pin. This applies to every workspace shown on that monitor, including
+AeroSpace fullscreen tiles. Other monitors retain their full tiling area.
+
+Normal-sized pins keep their frame. If a pin would leave too little usable tiling space, or
+multiple pins overlap, they are fitted into a right-hand panel taking half the usable monitor
+width. Multiple pins share that panel vertically. Moving/resizing a pin recomputes the reserved
+area; fitting waits until mouse-up so AeroSpace does not fight the drag. Inner gaps separate
+pins from tiles, with a minimum one-point separator for pixel rounding.
+
+The existing tiling tree requires one rectangular area. A centered pin can therefore leave
+some unused space around it; AeroSpace does not fill every disconnected free region.
+Applications' own minimum-size constraints still apply.
+
+Disabling sticky mode releases the reserved space and leaves an ordinary floating window on
+its current workspace; it does not restore a former tiling position.
+
+A sticky window stays on the monitor where it was enabled, even when that monitor changes
+workspace or workspaces are moved/swapped between monitors. Focusing another monitor does
+not move it. Dragging the window to another monitor or using `move-node-to-monitor` changes
+its anchor. Multiple windows can be sticky simultaneously.
+
+When its monitor disappears, the window moves to the main available monitor and its frame
+is fitted into the usable area. It does not automatically return if the old monitor reconnects.
+A transient empty monitor snapshot does not discard its anchor.
+
+`layout tiling`, `accent`, AeroSpace `fullscreen`, `stash`, and explicitly moving the window
+with `move-node-to-workspace` clear sticky mode. Native macOS minimize, application hiding,
+and fullscreen suspend stickiness until the window returns to normal floating state.
+
+Sticky mode is session-local. It survives normal workspace changes and lock-screen recovery,
+but is not persisted across quitting/restarting AeroSpace.
+
+IMPORTANT: Sticky reserves space from tiled windows; it does not mean always-on-top.
+Ordinary floating or accented windows may still cover a pin. This command does not activate
+or repeatedly raise its application. It does not make third-party windows join native macOS
+Spaces or appear over native fullscreen applications.
+
+The window remains a single floating leaf in the anchored monitor's visible workspace.
+`list-windows --format '%{window-id} %{window-state} %{workspace}'` reports `sticky` and its
+current workspace. Ordinary floating focus navigation also applies to sticky windows.
+
+Example keybinding (Control + Option + S):
+
+[source,toml]
+----
+[mode.main.binding]
+ctrl-alt-s = 'sticky'
+----
+
+== Options
+include::./util/conditional-options-header.adoc[]
+
+-h, --help:: Print help
+
+--window-id <window-id>::
+include::./util/window-id-flag-desc.adoc[]
+
+// end::body[]
+
+include::util/man-footer.adoc[]

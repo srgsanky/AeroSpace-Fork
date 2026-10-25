@@ -42,6 +42,7 @@ public enum CmdKind: String, CaseIterable, Equatable, Sendable {
     case split
     case stash
     case stashPicker = "stash-picker"
+    case sticky
     case subscribe
     case summonWorkspace = "summon-workspace"
     case swap
@@ -143,6 +144,8 @@ func initSubcommands() -> [String: any SubCommandParserProtocol] {
                 result[kind.rawValue] = SubCommandParser(StashCmdArgs.init)
             case .stashPicker:
                 result[kind.rawValue] = SubCommandParser(StashPickerCmdArgs.init)
+            case .sticky:
+                result[kind.rawValue] = SubCommandParser(StickyCmdArgs.init)
             case .subscribe:
                 result[kind.rawValue] = SubCommandParser(parseSubscribeCmdArgs)
             case .summonWorkspace:

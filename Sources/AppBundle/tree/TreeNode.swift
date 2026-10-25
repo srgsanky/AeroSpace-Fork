@@ -67,7 +67,7 @@ open class TreeNode: Equatable, AeroAny {
 
     @MainActor
     @discardableResult
-    func bind(to newParent: NonLeafTreeNodeObject, adaptiveWeight: CGFloat, index: Int) -> BindingData? {
+    func bind(to newParent: NonLeafTreeNodeObject, adaptiveWeight: CGFloat, index: Int, updateMru: Bool = true) -> BindingData? {
         let result = unbindIfBound()
 
         if newParent === NilTreeNode.instance {
@@ -94,7 +94,11 @@ open class TreeNode: Equatable, AeroAny {
         // 1. "floating windows" in FocusCommand break the MRU because of that :(
         // 2. Misbehaved apps that abuse real window as popups https://github.com/nikitabobko/AeroSpace/issues/106 (the
         //    last appeared window, is not necessarily the one that has the focus)
-        markAsMostRecentChild()
+        if updateMru {
+            markAsMostRecentChild()
+        } else {
+            newParent._mruChildren.appendAsLeastRecent(self)
+        }
         return result
     }
 

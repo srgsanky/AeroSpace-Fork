@@ -106,12 +106,13 @@ private let testMonitor = MonitorImpl(
 nonisolated(unsafe) private var testMonitorsOverride: [Monitor]? = nil
 
 @MainActor
-func setTestMonitorRects(_ rects: [Rect]?) {
+func setTestMonitorRects(_ rects: [Rect]?, displayIds: [CGDirectDisplayID]? = nil) {
     check(isUnitTest)
+    check(displayIds == nil || displayIds?.count == rects?.count)
     unsafe testMonitorsOverride = rects?.enumerated().map { index, rect in
         MonitorImpl(
             monitorAppKitNsScreenScreensId: index + 1,
-            displayId: nil,
+            displayId: displayIds?[index],
             name: "Test Monitor \(index + 1)",
             rect: rect,
             visibleRect: rect,
