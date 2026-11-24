@@ -6,6 +6,8 @@ final class TestWindow: Window, CustomStringConvertible {
     var isMacosFullscreenForTest = false
     var isMacosMinimizedForTest = false
     var isWindowOfMacosHiddenAppForTest = false
+    /// Simulates other sessions running while the caller of getAxRect is suspended
+    var onGetAxRectForTest: (@MainActor () -> Void)? = nil
 
     @MainActor
     private init(_ id: UInt32, _ parent: NonLeafTreeNodeObject, _ adaptiveWeight: CGFloat, _ rect: Rect?) {
@@ -36,7 +38,8 @@ final class TestWindow: Window, CustomStringConvertible {
     override func getTitle(_ cm: CancellationMode) async throws -> String { description }
 
     @MainActor override func getAxRect(_ cm: CancellationMode) async throws -> Rect? { // todo change to not Optional
-        _rect
+        onGetAxRectForTest?()
+        return _rect
     }
 
     @MainActor override func getAxSize(_ cm: CancellationMode) async throws -> CGSize? {

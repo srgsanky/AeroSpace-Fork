@@ -122,6 +122,29 @@ final class FocusCommandTest: XCTestCase {
         assertEquals(focus.windowOrNil?.windowId, 3)
     }
 
+    // https://github.com/nikitabobko/AeroSpace/issues/1311
+    func testFocusKeepsFloatingWindowsBoundWhileSuspended() async {
+        let container = Workspace.get(byName: name).floatingWindowsContainer
+        let window1 = TestWindow.new(id: 1, parent: container, rect: Rect(topLeftX: 0, topLeftY: 0, width: 100, height: 100))
+        let window2 = TestWindow.new(id: 2, parent: container, rect: Rect(topLeftX: 10, topLeftY: 10, width: 100, height: 100))
+        let window3 = TestWindow.new(id: 3, parent: container, rect: Rect(topLeftX: 20, topLeftY: 20, width: 100, height: 100))
+        assertEquals(window2.focusWindow(), true)
+
+        var wasWindow1Bound: Bool? = nil
+        window3.onGetAxRectForTest = {
+            if wasWindow1Bound != nil { return }
+            wasWindow1Bound = window1.parent != nil
+            if window1.parent != nil { window1.closeAxWindow() } // window1 is closed while the focus command is suspended
+        }
+
+        await parseCommand("focus right").cmdOrDie.run(.defaultEnv, .emptyStdin)
+        assertEquals(wasWindow1Bound, true)
+        assertNil(window1.parent) // The closed window must not be resurrected
+        assertEquals(focus.windowOrNil?.windowId, 3)
+        assertTrue(window2.parent === container)
+        assertTrue(window3.parent === container)
+    }
+
     func testFocusAlongTheContainerOrientation() async {
         Workspace.get(byName: name).rootTilingContainer.apply {
             assertEquals(TestWindow.new(id: 1, parent: $0).focusWindow(), true)
