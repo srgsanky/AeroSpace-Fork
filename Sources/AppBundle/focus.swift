@@ -170,6 +170,9 @@ extension Workspace {
 }
 
 @MainActor private func onWorkspaceChanged(_ oldWorkspace: String, _ newWorkspace: String, _ focus: LiveFocus) {
+    if !isUnitTest {
+        WorkspaceSwitchPanel.shared.show(workspace: newWorkspace, on: focus.workspace.workspaceMonitor)
+    }
     broadcastEvent(.workspaceChanged(
         workspace: newWorkspace,
         prevWorkspace: oldWorkspace,
