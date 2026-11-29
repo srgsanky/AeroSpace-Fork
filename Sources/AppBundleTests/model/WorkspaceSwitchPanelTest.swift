@@ -1,5 +1,6 @@
 @testable import AppBundle
 import AppKit
+import SwiftUI
 import XCTest
 
 @MainActor
@@ -25,6 +26,33 @@ final class WorkspaceSwitchPanelTest: XCTestCase {
         let frame = WorkspaceSwitchPanel.frame(in: visibleRect, contentSize: CGSize(width: 240, height: 40))
 
         XCTAssertEqual(frame, NSRect(x: 780, y: 1895, width: 240, height: 40))
+    }
+
+    func testSingleDigitLabelsFitWithoutCompression() {
+        for workspace in ["1", "5", "8"] {
+            let controller = NSHostingController(rootView: WorkspaceSwitchView(workspace: workspace))
+            let size = controller.sizeThatFits(in: CGSize(width: 760, height: CGFloat.greatestFiniteMagnitude))
+            let textSize = ("Workspace \(workspace)" as NSString).size(withAttributes: [
+                .font: NSFont.systemFont(ofSize: 14, weight: .medium),
+            ])
+            XCTAssertGreaterThanOrEqual(ceil(size.width), ceil(textSize.width + 36))
+            XCTAssertLessThanOrEqual(ceil(size.width), ceil(textSize.width + 36) + 1)
+        }
+    }
+
+    func testLongNamesWrapInsteadOfTruncating() {
+        let controller = NSHostingController(rootView: WorkspaceSwitchView(workspace: "research-and-development-planning"))
+        let size = controller.sizeThatFits(in: CGSize(width: 200, height: CGFloat.greatestFiniteMagnitude))
+
+        XCTAssertLessThanOrEqual(size.width, 200)
+        XCTAssertGreaterThan(size.height, 41)
+    }
+
+    func testPanelSizeRoundsUpToAvoidClippingText() {
+        let visibleRect = Rect(topLeftX: 0, topLeftY: 25, width: 1920, height: 1000)
+        let frame = WorkspaceSwitchPanel.frame(in: visibleRect, contentSize: CGSize(width: 113.25, height: 40.25))
+
+        XCTAssertEqual(frame.size, CGSize(width: 114, height: 41))
     }
 
     func testLongWorkspaceNameFitsWithinScreenMargins() {

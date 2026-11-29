@@ -28,6 +28,9 @@ struct WorkspaceCommand: Command {
                 }
         }
         if focusedWs.name == workspaceName {
+            if !isUnitTest && focusedWs == focus.workspace {
+                WorkspaceSwitchPanel.shared.show(workspace: workspaceName, on: focusedWs.workspaceMonitor)
+            }
             return switch args.failIfNoop {
                 case true: .fail
                 case false:

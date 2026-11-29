@@ -145,6 +145,21 @@ final class WorkspaceCommandTest: XCTestCase {
         assertEquals(focus.workspace.name, "a")
     }
 
+    func testRelativeWrapToCurrent_preservesFocusHistory() async {
+        assertTrue(Workspace.get(byName: "a").focusWorkspace())
+        await checkOnFocusChangedCallbacks_nonCancellable()
+        _prevFocusedWorkspaceName = "b"
+        let originalFocus = focus
+        let originalDate = prevFocusedWorkspaceDate
+
+        let result = await parseCommand("workspace --wrap-around --stdin next").cmdOrDie.run(.defaultEnv, CmdStdin("a\n"))
+
+        assertEquals(result.exitCode.rawValue, 0)
+        assertEquals(focus, originalFocus)
+        assertEquals(_prevFocusedWorkspaceName, "b")
+        assertEquals(prevFocusedWorkspaceDate, originalDate)
+    }
+
     func testRelativeNext_emptyStdin_fails() async {
         assertTrue(Workspace.get(byName: "a").focusWorkspace())
 
