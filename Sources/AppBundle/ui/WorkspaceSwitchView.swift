@@ -15,13 +15,11 @@ final class WorkspaceSwitchPanel: NSPanelHud {
 
     func show(workspace: String, on monitor: Monitor) {
         dismissTask?.cancel()
-        let controller = NSHostingController(rootView: WorkspaceSwitchView(workspace: workspace))
-        controller.sizingOptions = []
-        let contentSize = controller.sizeThatFits(in: CGSize(
-            width: max(1, monitor.visibleRect.width - Self.screenMargin * 2),
-            height: .greatestFiniteMagnitude,
-        ))
-        let panelFrame = Self.frame(in: monitor.visibleRect, contentSize: contentSize)
+        let controller = Self.makeContentController(
+            workspace: workspace,
+            maxWidth: max(1, monitor.visibleRect.width - Self.screenMargin * 2),
+        )
+        let panelFrame = Self.frame(in: monitor.visibleRect, contentSize: controller.preferredContentSize)
         contentViewController = controller
         setFrame(panelFrame, display: true)
         orderFrontRegardless()
@@ -35,6 +33,18 @@ final class WorkspaceSwitchPanel: NSPanelHud {
             self?.orderOut(nil)
             self?.dismissTask = nil
         }
+    }
+
+    static func makeContentController(workspace: String, maxWidth: CGFloat) -> NSHostingController<WorkspaceSwitchView> {
+        let controller = NSHostingController(rootView: WorkspaceSwitchView(workspace: workspace))
+        controller.sizingOptions = []
+        controller.preferredContentSize = controller.sizeThatFits(in: CGSize(
+            width: maxWidth,
+            height: .greatestFiniteMagnitude,
+        ))
+        // AppKit may first lay out this content at the previous, narrower panel width.
+        controller.rootView.width = ceil(controller.preferredContentSize.width)
+        return controller
     }
 
     static func frame(in visibleRect: Rect, contentSize: CGSize) -> NSRect {
@@ -52,6 +62,7 @@ final class WorkspaceSwitchPanel: NSPanelHud {
 
 struct WorkspaceSwitchView: View {
     let workspace: String
+    var width: CGFloat? = nil
 
     var body: some View {
         Text("Workspace \(workspace)")
@@ -60,6 +71,7 @@ struct WorkspaceSwitchView: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 18)
             .padding(.vertical, 12)
+            .frame(width: width)
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
     }
 }

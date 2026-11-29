@@ -1,6 +1,5 @@
 @testable import AppBundle
 import AppKit
-import SwiftUI
 import XCTest
 
 @MainActor
@@ -30,7 +29,7 @@ final class WorkspaceSwitchPanelTest: XCTestCase {
 
     func testSingleDigitLabelsFitWithoutCompression() {
         for workspace in ["1", "5", "8"] {
-            let controller = NSHostingController(rootView: WorkspaceSwitchView(workspace: workspace))
+            let controller = WorkspaceSwitchPanel.makeContentController(workspace: workspace, maxWidth: 760)
             let size = controller.sizeThatFits(in: CGSize(width: 760, height: CGFloat.greatestFiniteMagnitude))
             let textSize = ("Workspace \(workspace)" as NSString).size(withAttributes: [
                 .font: NSFont.systemFont(ofSize: 14, weight: .medium),
@@ -40,8 +39,18 @@ final class WorkspaceSwitchPanelTest: XCTestCase {
         }
     }
 
+    func testReplacingNarrowerBannerKeepsNumericLabelsOnOneLine() {
+        for workspace in (1 ... 10).map(String.init) {
+            let controller = WorkspaceSwitchPanel.makeContentController(workspace: workspace, maxWidth: 760)
+            let size = controller.sizeThatFits(in: CGSize(width: 120, height: CGFloat.greatestFiniteMagnitude))
+
+            XCTAssertEqual(ceil(size.height), 41, "Workspace \(workspace) must not wrap at the previous banner's width")
+            XCTAssertGreaterThanOrEqual(size.width, controller.preferredContentSize.width)
+        }
+    }
+
     func testLongNamesWrapInsteadOfTruncating() {
-        let controller = NSHostingController(rootView: WorkspaceSwitchView(workspace: "research-and-development-planning"))
+        let controller = WorkspaceSwitchPanel.makeContentController(workspace: "research-and-development-planning", maxWidth: 200)
         let size = controller.sizeThatFits(in: CGSize(width: 200, height: CGFloat.greatestFiniteMagnitude))
 
         XCTAssertLessThanOrEqual(size.width, 200)
