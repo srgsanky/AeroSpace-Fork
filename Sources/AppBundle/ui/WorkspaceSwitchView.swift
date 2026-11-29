@@ -65,7 +65,7 @@ struct WorkspaceSwitchView: View {
     var width: CGFloat? = nil
 
     var body: some View {
-        Text("Workspace \(workspace)")
+        Text("Workspace \(Text(verbatim: workspace).font(.system(size: 56, weight: .semibold)))")
             .font(.system(size: 14, weight: .medium))
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
