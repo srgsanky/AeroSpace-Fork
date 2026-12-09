@@ -55,6 +55,13 @@ extension AxUiElementMock {
             return get(Ax.fullscreenButtonAttr)?.get(Ax.enabledAttr) != true &&
                 get(Ax.closeButtonAttr)?.get(Ax.enabledAttr) == true
         }
+        // Terminal windows disable the buttons when the toolbar is hidden, or placed on the right or below.
+        // Dialogs don't have the fullscreen button at all
+        if id == .rex {
+            guard let fullscreenButton = get(Ax.fullscreenButtonAttr) else { return true }
+            return fullscreenButton.get(Ax.enabledAttr) != true &&
+                get(Ax.closeButtonAttr)?.get(Ax.enabledAttr) == true
+        }
         // Heuristic: float windows without fullscreen button (such windows are not designed to be big)
         // - IntelliJ various dialogs (Rebase..., Edit commit message, Settings, Project structure)
         // - Finder copy file dialog
