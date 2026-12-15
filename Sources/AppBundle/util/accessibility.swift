@@ -4,20 +4,48 @@ import PrivateApi
 
 @MainActor
 func waitForAccessibilityPermission_nonCancellable() async {
-    let options = [axTrustedCheckOptionPrompt: true]
+    // Unlike the upstream, don't pass kAXTrustedCheckTargetAllApplications on macOS 27.3. That check fails when the user
+    // allowed only specific apps, and then we would reset their choice below and insist on the access to all apps
+    let promptOptions = [axTrustedCheckOptionPrompt: true] as CFDictionary
+    let pollOptions = [axTrustedCheckOptionPrompt: false] as CFDictionary
     while true {
-        let status = TrayMenuModel.shared.axPermissionStatus == .waitingWithPrompt
-            ? AXIsProcessTrustedWithOptions(options as CFDictionary)
-            : AXIsProcessTrusted()
-        if status {
+        let prompt = TrayMenuModel.shared.axPermissionStatus == .waitingWithPrompt
+        if AXIsProcessTrustedWithOptions(prompt ? promptOptions : pollOptions) {
             TrayMenuModel.shared.axPermissionStatus = .granted
             break
         }
-        if TrayMenuModel.shared.axPermissionStatus == .waitingWithPrompt {
+        if prompt {
             await resetAccessibility() // Because macOS doesn't reset it for us when the app signature changes...
+            if #available(macOS 27.3, *) { // macOS 27.3 doesn't show the prompt itself anymore...
+                showAccessibilityPermissionPrompt()
+            }
         }
         TrayMenuModel.shared.axPermissionStatus = .waiting
-        try? await Task.sleep(for: .seconds(1))
+        let poll = Task.startUnstructured { try? await Task.sleep(for: .seconds(1)) }
+        TrayMenuModel.shared.axPermissionStatusPoll = poll
+        await poll.value
+    }
+}
+
+@available(macOS 27.3, *)
+@MainActor
+private func showAccessibilityPermissionPrompt() {
+    let alert = NSAlert()
+    alert.messageText = "\(aeroSpaceAppName) needs macOS permission to move windows."
+    alert.informativeText = """
+        Please add \(aeroSpaceAppName.singleQuoted) to the list in 'System & App Protection Override'.
+
+        macOS lets you choose between all apps and specific apps. \(aeroSpaceAppName) can only manage windows of the apps that you allow.
+
+        NOTE: This is a powerful permission. \(aeroSpaceAppName) will be able to control the apps that you allow on your behalf.
+        """
+    alert.addButton(withTitle: "Open 'System Settings'")
+    alert.addButton(withTitle: "Close")
+    NSApp.activate()
+    if alert.runModal() == .alertFirstButtonReturn,
+       let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+    {
+        NSWorkspace.shared.open(url)
     }
 }
 

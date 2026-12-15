@@ -15,7 +15,10 @@ public final class TrayMenuModel: ObservableObject {
     @Published var sponsorshipMessage: String = sponsorshipPrompts.randomElement().orDie()
     @Published var lastReloadConfigContainedWarnings: Bool = false
     @Published var builtInDisplayState: BuiltInDisplayMenuState = .noBuiltInDisplay
-    @Published var axPermissionStatus: AxPermissionStatus = .waitingWithPrompt
+    @Published var axPermissionStatus: AxPermissionStatus = .waitingWithPrompt {
+        didSet { axPermissionStatusPoll?.cancel() }
+    }
+    var axPermissionStatusPoll: Task<Void, Never>? = nil
 }
 
 enum AxPermissionStatus: Equatable {
