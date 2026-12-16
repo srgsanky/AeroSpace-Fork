@@ -179,7 +179,7 @@ func optimalHideCorner(for monitor: Monitor, among monitors: [Monitor] = monitor
 private func layoutWorkspaces() async throws {
     if !TrayMenuModel.shared.isEnabled {
         for workspace in Workspace.all {
-            workspace.visibleLeafWindowsRecursive.forEach { ($0 as! MacWindow).unhideFromCorner() } // todo as!
+            workspace.visibleLeafWindowsRecursive.forEach { $0.unhideFromCorner() }
             try await workspace.layoutWorkspace() // Unhide tiling windows from corner
         }
         return
@@ -199,7 +199,7 @@ private func layoutWorkspaces() async throws {
     // Stashed windows are excluded: making their workspace visible must never unpark them.
     for monitor in monitors {
         let workspace = monitor.activeWorkspace
-        workspace.visibleLeafWindowsRecursive.forEach { ($0 as! MacWindow).unhideFromCorner() } // todo as!
+        workspace.visibleLeafWindowsRecursive.forEach { $0.unhideFromCorner() }
         try await workspace.layoutWorkspace()
     }
     for workspace in Workspace.all where !workspace.isVisible {

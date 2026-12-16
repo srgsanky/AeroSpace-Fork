@@ -5,6 +5,7 @@ final class TestWindow: Window, CustomStringConvertible {
     private var _rect: Rect?
     var isMacosFullscreenForTest = false
     var isMacosMinimizedForTest = false
+    var isWindowOfMacosHiddenAppForTest = false
 
     @MainActor
     private init(_ id: UInt32, _ parent: NonLeafTreeNodeObject, _ adaptiveWeight: CGFloat, _ rect: Rect?) {
@@ -59,7 +60,7 @@ final class TestWindow: Window, CustomStringConvertible {
         _rect = rect
     }
 
-    override var isHiddenInCorner: Bool { false }
     override func isMacosFullscreen(_ cm: CancellationMode) async throws -> Bool { isMacosFullscreenForTest }
     override func isMacosMinimized(_ cm: CancellationMode) async throws -> Bool { isMacosMinimizedForTest }
+    @MainActor override func isWindowOfMacosHiddenApp() -> Bool { isWindowOfMacosHiddenAppForTest }
 }

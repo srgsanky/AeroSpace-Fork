@@ -33,6 +33,7 @@ extension TreeNode {
                     try await window.layoutFloatingWindow(context)
                 }
             case .window(let window):
+                window.needsInitialFloatingPlacement = false
                 if window.windowId != currentlyManipulatedWithMouseWindowId {
                     lastAppliedLayoutVirtualRect = virtual
                     if window.isFullscreen && window == context.workspace.rootTilingContainer.mostRecentWindowRecursive {
@@ -84,6 +85,7 @@ extension Window {
     @MainActor
     fileprivate func layoutFloatingWindow(_ context: LayoutContext) async throws {
         let workspace = context.workspace
+        if isSticky || isAccent || isFullscreen { needsInitialFloatingPlacement = false }
         if isSticky { return } // Already fitted and reserved before tiling in LayoutContext.
         if isAccent {
             let frame = accentFrame(
@@ -96,6 +98,18 @@ extension Window {
             return
         }
         let windowRect = try await getAxRect(.cancellable) // Probably not idempotent
+        if needsInitialFloatingPlacement, TrayMenuModel.shared.isEnabled, workspace.isVisible, nodeWorkspace === workspace,
+           isFloating, !isWindowOfMacosHiddenApp(), let windowRect
+        {
+            let area = workspace.workspaceMonitor.visibleRect
+            let topLeft = CGPoint(
+                x: max(area.minX, area.center.x - windowRect.width / 2),
+                y: max(area.minY, area.center.y - windowRect.height / 2),
+            )
+            needsInitialFloatingPlacement = false
+            setAxFrame(topLeft, nil)
+            return
+        }
         let currentMonitor = windowRect?.center.monitorApproximation
         if let currentMonitor, let windowRect, workspace != currentMonitor.activeWorkspace {
             let windowTopLeftCorner = windowRect.topLeftCorner

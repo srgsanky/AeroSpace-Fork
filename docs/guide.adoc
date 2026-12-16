@@ -424,6 +424,15 @@ The floating window parent container is determined as the smallest tiling contai
 
 This technique eliminates the need for an additional binding for focusing floating windows.
 
+This option centers newly opened floating windows managed by AeroSpace at their current size when their workspace first becomes visible.
+
+[source,toml]
+----
+center-new-floating-windows = true
+----
+
+When a floating window reappears after a workspace switch or a macOS app hide, AeroSpace restores its saved position. The option defaults to `false`.
+
 To keep a floating window on its monitor across workspace changes, use
 xref:commands.adoc#sticky[sticky]. Sticky windows reserve space from normal tiles, so the
 workspace resizes around them. They do not follow focus to other monitors and are not

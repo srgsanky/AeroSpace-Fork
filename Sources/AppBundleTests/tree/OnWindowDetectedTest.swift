@@ -1,4 +1,5 @@
 @testable import AppBundle
+import AppKit
 import Common
 import XCTest
 
@@ -40,5 +41,88 @@ final class OnWindowDetectedTest: XCTestCase {
 
         assertEquals((Workspace.get(byName: "b").rootTilingContainer.children.singleOrNil() as? Window)?.windowId, 2)
         assertEquals((workspaceA.rootTilingContainer.children.singleOrNil() as? Window)?.windowId, 1)
+    }
+
+    func testCentersNewFloatingWindowOnceWhenDestinationWorkspaceBecomesVisible() async throws {
+        config.centerNewFloatingWindows = true
+        config.onWindowDetected = [
+            WindowDetectedCallback(
+                matcher: .command(.empty),
+                rawRun: parseCommand("layout floating; move-node-to-workspace b").cmdOrDie,
+            ),
+        ]
+        let original = Rect(topLeftX: 50, topLeftY: 60, width: 400, height: 300)
+        let window = TestWindow.new(id: 1, parent: focus.workspace.rootTilingContainer, rect: original)
+        await tryOnWindowDetected(window)
+        let destination = Workspace.get(byName: "b")
+        assertTrue(window.parent === destination.floatingWindowsContainer)
+        assertFalse(destination.isVisible)
+        try await destination.layoutWorkspace()
+        assertTrue(window.needsInitialFloatingPlacement)
+
+        assertTrue(destination.focusWorkspace())
+        try await destination.layoutWorkspace()
+        let center = destination.workspaceMonitor.visibleRect.center
+        let centered = Rect(topLeftX: center.x - 200, topLeftY: center.y - 150, width: 400, height: 300)
+        assertEquals(try await window.getAxRect(.nonCancellable), centered)
+
+        window.setAxFrame(original.topLeftCorner, nil)
+        try await destination.layoutWorkspace()
+        assertEquals(try await window.getAxRect(.nonCancellable), original)
+    }
+
+    func testDoesNotCenterNewFloatingWindowByDefault() async throws {
+        let workspace = focus.workspace
+        let original = Rect(topLeftX: 50, topLeftY: 60, width: 400, height: 300)
+        let window = TestWindow.new(id: 1, parent: workspace.floatingWindowsContainer, rect: original)
+
+        await tryOnWindowDetected(window)
+        try await workspace.layoutWorkspace()
+
+        assertEquals(try await window.getAxRect(.nonCancellable), original)
+    }
+
+    func testSavedFloatingPositionSurvivesNativeAppHideDuringWorkspaceRestore() async throws {
+        let workspace = focus.workspace
+        let monitor = workspace.workspaceMonitor.rect
+        let original = Rect(topLeftX: monitor.minX + monitor.width / 4, topLeftY: monitor.minY + monitor.height / 4, width: 400, height: 300)
+        let parked = Rect(topLeftX: 1919, topLeftY: 1079, width: 400, height: 300)
+        let window = TestWindow.new(id: 1, parent: workspace.floatingWindowsContainer, rect: original)
+        assertTrue(try await window.savePositionBeforeHiding(.nonCancellable))
+        window.setAxFrame(parked.topLeftCorner, nil)
+
+        window.isWindowOfMacosHiddenAppForTest = true
+        window.unhideFromCorner()
+        assertTrue(window.isHiddenInCorner)
+        assertEquals(try await window.getAxRect(.nonCancellable), parked)
+
+        try await normalizeLayoutReason()
+        assertTrue(window.parent === workspace.macOsNativeHiddenAppsWindowsContainer)
+        window.unhideFromCorner()
+        assertTrue(window.isHiddenInCorner)
+        assertEquals(try await window.getAxRect(.nonCancellable), parked)
+
+        window.isWindowOfMacosHiddenAppForTest = false
+        try await normalizeLayoutReason()
+        assertTrue(window.parent === workspace.floatingWindowsContainer)
+        window.unhideFromCorner()
+        assertFalse(window.isHiddenInCorner)
+        assertEquals(try await window.getAxRect(.nonCancellable), original)
+    }
+
+    func testNativeAppHideSavesPositionOnVisibleWorkspace() async throws {
+        let workspace = focus.workspace
+        let original = Rect(topLeftX: 300, topLeftY: 450, width: 400, height: 300)
+        let window = TestWindow.new(id: 1, parent: workspace.floatingWindowsContainer, rect: original)
+
+        window.isWindowOfMacosHiddenAppForTest = true
+        try await normalizeLayoutReason()
+        window.setAxFrame(CGPoint(x: 800, y: 600), nil)
+
+        window.isWindowOfMacosHiddenAppForTest = false
+        try await normalizeLayoutReason()
+        window.unhideFromCorner()
+
+        assertEquals(try await window.getAxRect(.nonCancellable), original)
     }
 }

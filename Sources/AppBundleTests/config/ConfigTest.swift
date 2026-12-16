@@ -17,6 +17,7 @@ final class ConfigTest: XCTestCase {
     func testEmptyConfig() {
         let result = parseConfig("")
         assertEquals(result.errors, [])
+        assertFalse(result.config.centerNewFloatingWindows)
         assertTrue(result.allowReloadConfig)
         assertEquals(result.warnings.count, 1)
         assertTrue(result.strWarnings.first?.starts(with: "[WARNING] The current 'config-version = 1' is outdated.") == true)
@@ -33,6 +34,12 @@ final class ConfigTest: XCTestCase {
         let result = parseConfig("enable-experimental-built-in-display-control = true")
         assertEquals(result.errors, [])
         assertTrue(result.config.enableExperimentalBuiltInDisplayControl)
+    }
+
+    func testParseCenterNewFloatingWindows() {
+        let result = parseConfig("center-new-floating-windows = true")
+        assertEquals(result.errors, [])
+        assertTrue(result.config.centerNewFloatingWindows)
     }
 
     func testParseAccentSizePercentages() {
