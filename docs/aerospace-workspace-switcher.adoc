@@ -27,6 +27,7 @@ The previously focused workspace is selected initially, so pressing and releasin
 Empty workspaces are listed only if they are visible or previously focused.
 
 Every workspace shows icons of the apps that have windows in it.
+The selected workspace also shows the app names.
 Icons are dimmed for apps that have only stashed windows or are hidden by macOS.
 Minimized windows don't belong to any workspace, so they are not shown.
 

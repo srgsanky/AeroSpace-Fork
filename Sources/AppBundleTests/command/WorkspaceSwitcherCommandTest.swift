@@ -163,7 +163,7 @@ final class WorkspaceSwitcherCommandTest: XCTestCase {
             XCTAssertLessThan(layout(workspaces: workspaces).size.height, 700)
         }
         // Rows must stay readable. The list scrolls instead
-        assertEquals(layout(workspaces: 50).scale, 0.5)
+        assertEquals(layout(workspaces: 50).scale, 0.6)
     }
 
     private func visit(_ workspaces: String...) async {

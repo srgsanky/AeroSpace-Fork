@@ -202,7 +202,7 @@ final class WorkspaceSwitcherController {
 
 struct WorkspaceSwitcherLayout {
     private static let maxIconsInRow = 12
-    private static let minScale: CGFloat = 0.5
+    private static let minScale: CGFloat = 0.6
     private static let screenMargin: CGFloat = 24
     static let headerHeight: CGFloat = 40
 
@@ -216,12 +216,16 @@ struct WorkspaceSwitcherLayout {
     var padding: CGFloat { 14 * scale }
     var rowHeight: CGFloat { 92 * scale }
     var rowSpacing: CGFloat { 6 * scale }
-    var columnSpacing: CGFloat { 22 * scale }
+    var columnSpacing: CGFloat { 24 * scale }
     var nameFontSize: CGFloat { WorkspaceSwitchView.workspaceNameFontSize * scale }
     var nameHeight: CGFloat { 72 * scale }
     var nameHorizontalPadding: CGFloat { 12 * scale }
+    var dividerSize: CGSize { CGSize(width: 1.5, height: 64 * scale) }
     var iconSize: CGFloat { 60 * scale }
-    var iconSpacing: CGFloat { 12 * scale }
+    /// Wider than the icon to have a place for the app name
+    var appWidth: CGFloat { max(84, 98 * scale) }
+    var appNameSpacing: CGFloat { 4 * scale }
+    var appNameFontSize: CGFloat { max(10, 12 * scale) }
     var labelFontSize: CGFloat { max(11, 17 * scale) }
     var trailingLabelWidth: CGFloat { labelFontSize * 4.5 }
 
@@ -242,17 +246,16 @@ struct WorkspaceSwitcherLayout {
         // Longer names are shown in a smaller font
         let nameWidth = (ceil(widestName) + metrics.nameHorizontalPadding * 2).coerce(in: metrics.nameHeight ... 260 * scale)
 
-        let widthWithoutIcons = metrics.padding * 4 + nameWidth + metrics.columnSpacing * 2 + metrics.trailingLabelWidth
-        let iconsThatFit = Int((available.width - widthWithoutIcons + metrics.iconSpacing) / (metrics.iconSize + metrics.iconSpacing))
+        let widthWithoutIcons = metrics.padding * 4 + nameWidth + metrics.dividerSize.width + metrics.columnSpacing * 3 + metrics.trailingLabelWidth
+        let iconsThatFit = Int((available.width - widthWithoutIcons) / metrics.appWidth)
         let iconsInRow = max(1, min(entries.map(\.apps.count).max() ?? 0, Self.maxIconsInRow, iconsThatFit))
-        let iconsWidth = CGFloat(iconsInRow) * (metrics.iconSize + metrics.iconSpacing) - metrics.iconSpacing
 
         self.init(
             scale: scale,
             nameWidth: nameWidth,
             iconsInRow: iconsInRow,
             size: CGSize(
-                width: max(min(640, available.width), widthWithoutIcons + iconsWidth),
+                width: max(min(640, available.width), widthWithoutIcons + CGFloat(iconsInRow) * metrics.appWidth),
                 height: min(available.height, Self.headerHeight + metrics.listHeight(rows: entries.count)),
             ),
         )
@@ -353,6 +356,7 @@ private struct WorkspaceSwitcherRow: View {
     let isFocused: Bool
     let isSelected: Bool
     let layout: WorkspaceSwitcherLayout
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 18 * layout.scale, style: .continuous)
@@ -363,9 +367,12 @@ private struct WorkspaceSwitcherRow: View {
                 .minimumScaleFactor(0.4)
                 .padding(.horizontal, layout.nameHorizontalPadding)
                 .frame(width: layout.nameWidth, height: layout.nameHeight)
-                .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 14 * layout.scale, style: .continuous))
+            Capsule()
+                .fill(.primary.opacity(0.2))
+                .frame(width: layout.dividerSize.width, height: layout.dividerSize.height)
             apps
-            Spacer(minLength: 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: isSelected)
             if isFocused {
                 Text("Current")
                     .font(.system(size: layout.labelFontSize))
@@ -385,22 +392,33 @@ private struct WorkspaceSwitcherRow: View {
     @ViewBuilder
     private var apps: some View {
         let (shown, overflowCount) = layout.split(entry.apps)
-        HStack(spacing: layout.iconSpacing) {
+        HStack(alignment: .top, spacing: 0) {
             if shown.isEmpty && overflowCount == 0 {
                 Text("Empty")
                     .font(.system(size: layout.labelFontSize))
                     .foregroundStyle(.secondary)
+                    .padding(.leading, (layout.appWidth - layout.iconSize) / 2)
             }
             ForEach(shown) { app in
-                FocusedAppIcon(app: app.info)
-                    .frame(width: layout.iconSize, height: layout.iconSize)
-                    .opacity(app.isHidden ? 0.4 : 1)
+                VStack(spacing: layout.appNameSpacing) {
+                    FocusedAppIcon(app: app.info)
+                        .frame(width: layout.iconSize, height: layout.iconSize)
+                        .opacity(app.isHidden ? 0.4 : 1)
+                    if isSelected {
+                        Text(verbatim: app.info.name)
+                            .font(.system(size: layout.appNameFontSize))
+                            .foregroundStyle(app.isHidden ? .secondary : .primary)
+                            .lineLimit(1)
+                            .padding(.horizontal, 2)
+                    }
+                }
+                .frame(width: layout.appWidth)
             }
             if overflowCount > 0 {
                 Text(verbatim: "+\(overflowCount)")
                     .font(.system(size: layout.labelFontSize, weight: .medium))
                     .foregroundStyle(.secondary)
-                    .frame(width: layout.iconSize)
+                    .frame(width: layout.appWidth, height: layout.iconSize)
             }
         }
     }
