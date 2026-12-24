@@ -58,6 +58,13 @@ automatically-unhide-macos-hidden-apps = false
 # Center newly opened floating windows when their workspace first becomes visible.
 center-new-floating-windows = false
 
+# Where to show the tiles that briefly announce the focused workspace and the focused app.
+# Possible values: top-center|center|bottom-center|top-left|top-row|workspace-top-app-bottom|
+#                  workspace-top-app-on-window|focused-window|none
+# 'none' turns the tiles off
+# Fallback value (if you omit the key): switch-tile-placement = 'top-center'
+switch-tile-placement = 'top-center'
+
 # List of workspaces that should stay alive even when they contain no windows,
 # even when they are invisible.
 # This config option is only available since 'config-version = 2'

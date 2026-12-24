@@ -150,6 +150,7 @@ private let configParser: [String: any ParserProtocol<Config>] = [
     "accordion-padding": Parser(\.accordionPadding, parseInt),
     "accent-width-percent": Parser(\.accentWidthRatio, parsePercentage),
     "accent-height-percent": Parser(\.accentHeightRatio, parsePercentage),
+    "switch-tile-placement": Parser(\.switchTilePlacement, parseSwitchTilePlacement),
     persistentWorkspacesKey: Parser(\.persistentWorkspaces, parsePersistentWorkspaces),
     "exec-on-workspace-change": Parser(\.execOnWorkspaceChange, parseArrayOfStrings),
     "exec": Parser(\.execConfig, parseExecConfig),
@@ -428,6 +429,14 @@ private func parseDefaultContainerOrientation(_ raw: OrderedJson, _ backtrace: C
     parseString(raw, backtrace).flatMap {
         DefaultContainerOrientation(rawValue: $0)
             .toResult(.init(backtrace, "Can't parse default container orientation '\($0)'"))
+    }
+}
+
+private func parseSwitchTilePlacement(_ raw: OrderedJson, _ backtrace: ConfigBacktrace) -> ResOrConfigParseDiagnostic<SwitchTilePlacement> {
+    parseString(raw, backtrace).flatMap {
+        let possibleValues = SwitchTilePlacement.allCases.map(\.rawValue).joined(separator: "|")
+        return SwitchTilePlacement(rawValue: $0)
+            .toResult(.init(backtrace, "Can't parse switch tile placement '\($0)'. Possible values: \(possibleValues)"))
     }
 }
 

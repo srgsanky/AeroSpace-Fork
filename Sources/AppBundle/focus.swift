@@ -146,9 +146,9 @@ extension Workspace {
 
     if !isUnitTest {
         if hasFocusedWorkspaceChanged {
-            WorkspaceSwitchPanel.shared.showWorkspace(focus)
+            SwitchTiles.shared.showWorkspace(focus)
         } else if hasFocusedWindowChanged {
-            WorkspaceSwitchPanel.shared.showFocusedApp(focus)
+            SwitchTiles.shared.showFocusedApp(focus)
         }
     }
 

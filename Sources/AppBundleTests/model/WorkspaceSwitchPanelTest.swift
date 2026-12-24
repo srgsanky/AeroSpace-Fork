@@ -27,6 +27,68 @@ final class WorkspaceSwitchPanelTest: XCTestCase {
         XCTAssertEqual(frame, NSRect(x: 780, y: 1895, width: 240, height: 40))
     }
 
+    func testAnchorsOnOffsetMonitor() {
+        let visibleRect = Rect(topLeftX: -1600, topLeftY: 100, width: 1600, height: 900)
+        func frame(_ anchor: SwitchTileAnchor) -> NSRect {
+            WorkspaceSwitchPanel.frame(in: visibleRect, contentSize: CGSize(width: 240, height: 40), anchor: anchor)
+        }
+
+        // The main monitor height is 1080. AppKit's y-axis goes up
+        XCTAssertEqual(frame(.topCenter), NSRect(x: -920, y: 920, width: 240, height: 40))
+        XCTAssertEqual(frame(.topLeft), NSRect(x: -1580, y: 920, width: 240, height: 40))
+        XCTAssertEqual(frame(.center), NSRect(x: -920, y: 510, width: 240, height: 40))
+        XCTAssertEqual(frame(.bottomCenter), NSRect(x: -920, y: 100, width: 240, height: 40))
+    }
+
+    func testCenteredOnWindow() {
+        let visibleRect = Rect(topLeftX: 0, topLeftY: 25, width: 1920, height: 1000)
+        let window = Rect(topLeftX: 960, topLeftY: 25, width: 960, height: 1000)
+        let frame = WorkspaceSwitchPanel.frame(in: visibleRect, contentSize: CGSize(width: 240, height: 40), anchor: .centerOf(window))
+
+        XCTAssertEqual(frame, NSRect(x: 1320, y: 535, width: 240, height: 40))
+    }
+
+    func testStaysOnScreenWhenWindowIsPartiallyOffScreen() {
+        let visibleRect = Rect(topLeftX: 0, topLeftY: 25, width: 1920, height: 1000)
+        let window = Rect(topLeftX: 1900, topLeftY: 1000, width: 800, height: 600)
+        let frame = WorkspaceSwitchPanel.frame(in: visibleRect, contentSize: CGSize(width: 240, height: 40), anchor: .centerOf(window))
+
+        XCTAssertEqual(frame, NSRect(x: 1660, y: 75, width: 240, height: 40))
+    }
+
+    func testWindowPlacementsFallBackToScreenCenterWithoutWindow() {
+        XCTAssertEqual(SwitchTilePlacement.focusedWindow.anchors(windowRect: nil)?.workspace, .center)
+        XCTAssertEqual(SwitchTilePlacement.workspaceTopAppOnWindow.anchors(windowRect: nil)?.workspace, .topCenter)
+    }
+
+    func testOnlyNoneTurnsTilesOff() {
+        for placement in SwitchTilePlacement.allCases {
+            XCTAssertEqual(placement.anchors(windowRect: nil) == nil, placement == .noTiles, placement.rawValue)
+        }
+    }
+
+    func testOnlyWindowPlacementsDependOnWindow() {
+        let window = Rect(topLeftX: 0, topLeftY: 25, width: 960, height: 1000)
+        for placement in SwitchTilePlacement.allCases {
+            let anchors = placement.anchors(windowRect: window)
+            XCTAssertEqual(
+                placement.dependsOnFocusedWindow,
+                anchors?.workspace == .centerOf(window) || anchors?.focusedApp == .centerOf(window),
+                placement.rawValue,
+            )
+        }
+    }
+
+    func testTilesInRow() {
+        let app = FocusedAppInfo(name: "Finder", icon: nil)
+        let workspaceTile = WorkspaceSwitchPanel.makeContentController(workspace: "1", focusedApp: nil, maxWidth: 760).preferredContentSize
+        let appTile = WorkspaceSwitchPanel.makeContentController(workspace: nil, focusedApp: app, maxWidth: 760).preferredContentSize
+        let row = WorkspaceSwitchPanel.makeContentController(workspace: "1", focusedApp: app, arrangement: .row, maxWidth: 760).preferredContentSize
+
+        XCTAssertEqual(row.width, workspaceTile.width + 8 + appTile.width, accuracy: 1)
+        XCTAssertEqual(row.height, workspaceTile.height, accuracy: 1)
+    }
+
     func testWorkspaceIdentifiersFitAtFourTimesTheLabelFontSize() {
         for workspace in ["1", "5", "8", "10", "A", "b"] {
             let controller = WorkspaceSwitchPanel.makeContentController(workspace: workspace, focusedApp: nil, maxWidth: 760)

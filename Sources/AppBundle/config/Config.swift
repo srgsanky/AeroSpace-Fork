@@ -49,6 +49,7 @@ struct Config: ConvenienceMutable {
     var accordionPadding: Int = 30
     var accentWidthRatio: Double = 2.0 / 3.0
     var accentHeightRatio: Double = 2.0 / 3.0
+    var switchTilePlacement: SwitchTilePlacement = .topCenter
     var enableNormalizationOppositeOrientationForNestedContainers: Bool = true
     var persistentWorkspaces: OrderedSet<String> = []
     var execOnWorkspaceChange: [String] = [] // todo deprecate
@@ -84,4 +85,17 @@ enum ConfigVersion: Int, Comparable, CaseIterable, Sendable, CustomStringConvert
 
 enum DefaultContainerOrientation: String {
     case horizontal, vertical, auto
+}
+
+/// Where to show the workspace tile and the focused app tile
+enum SwitchTilePlacement: String, CaseIterable {
+    case topCenter = "top-center"
+    case center = "center"
+    case bottomCenter = "bottom-center"
+    case topLeft = "top-left"
+    case topRow = "top-row"
+    case workspaceTopAppBottom = "workspace-top-app-bottom"
+    case workspaceTopAppOnWindow = "workspace-top-app-on-window"
+    case focusedWindow = "focused-window"
+    case noTiles = "none"
 }

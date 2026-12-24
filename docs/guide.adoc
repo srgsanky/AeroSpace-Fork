@@ -438,6 +438,53 @@ xref:commands.adoc#sticky[sticky]. Sticky windows reserve space from normal tile
 workspace resizes around them. They do not follow focus to other monitors and are not
 always-on-top over ordinary floating or native fullscreen windows.
 
+[#switch-tiles]
+=== Workspace and focused app tiles
+
+When you switch to another workspace, AeroSpace briefly shows a tile with the workspace name, and a tile with the icon and the name of the focused app.
+When focus moves to another window of the same workspace, only the focused app tile is shown.
+
+Use `switch-tile-placement` to choose where the tiles appear on the focused monitor, or to turn them off:
+
+[source,toml]
+----
+switch-tile-placement = 'bottom-center'
+----
+
+Possible values:
+
+[cols="1,2"]
+|===
+|Value |Placement
+
+|`top-center` (default)
+|At the top, the app tile is below the workspace tile
+
+|`center`
+|In the center of the screen, the app tile is below the workspace tile
+
+|`bottom-center`
+|At the bottom, the app tile is below the workspace tile. The app tile is always in the same spot
+
+|`top-left`
+|In the top left corner, the app tile is below the workspace tile
+
+|`top-row`
+|At the top, the tiles are side by side
+
+|`workspace-top-app-bottom`
+|The workspace tile is at the top, the app tile is at the bottom
+
+|`workspace-top-app-on-window`
+|The workspace tile is at the top, the app tile is in the center of the focused window
+
+|`focused-window`
+|Both tiles are in the center of the focused window. On empty workspaces, the workspace tile is in the center of the screen
+
+|`none`
+|The tiles are turned off
+|===
+
 [#emulation-of-virtual-workspaces]
 == Emulation of virtual workspaces
 

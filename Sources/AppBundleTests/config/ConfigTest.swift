@@ -42,6 +42,24 @@ final class ConfigTest: XCTestCase {
         assertTrue(result.config.centerNewFloatingWindows)
     }
 
+    func testParseSwitchTilePlacement() {
+        assertEquals(parseConfig("").config.switchTilePlacement, .topCenter)
+        for placement in SwitchTilePlacement.allCases {
+            let result = parseConfig("switch-tile-placement = '\(placement.rawValue)'")
+            assertEquals(result.errors, [])
+            assertEquals(result.config.switchTilePlacement, placement)
+        }
+    }
+
+    func testParseUnknownSwitchTilePlacement() {
+        let result = parseConfig("switch-tile-placement = 'middle'")
+        assertEquals(result.strErrors, [
+            "[ERROR] switch-tile-placement: Can't parse switch tile placement 'middle'. Possible values: " +
+                "top-center|center|bottom-center|top-left|top-row|workspace-top-app-bottom|workspace-top-app-on-window|focused-window|none",
+        ])
+        assertEquals(result.config.switchTilePlacement, .topCenter)
+    }
+
     func testParseAccentSizePercentages() {
         let result = parseConfig(
             """
