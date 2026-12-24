@@ -364,3 +364,10 @@ include::aerospace-workspace-back-and-forth.adoc[tags=synopsis]
 ----
 include::aerospace-workspace-back-and-forth.adoc[tags=purpose]
 include::aerospace-workspace-back-and-forth.adoc[tags=body]
+
+== workspace-switcher
+----
+include::aerospace-workspace-switcher.adoc[tags=synopsis]
+----
+include::aerospace-workspace-switcher.adoc[tags=purpose]
+include::aerospace-workspace-switcher.adoc[tags=body]

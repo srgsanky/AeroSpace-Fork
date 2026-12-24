@@ -114,6 +114,21 @@ extension Workspace {
 @MainActor var prevFocusedWorkspaceDate: Date = .distantPast
 @MainActor var prevFocusedWorkspace: Workspace? { _prevFocusedWorkspaceName.map { Workspace.get(byName: $0) } }
 
+// Used by workspace-switcher
+@MainActor private let focusedWorkspaceNames = MruStack<String>()
+/// Starts with the focused workspace and the workspace that workspace-back-and-forth switches to. The rest of the
+/// workspaces follow from the most to the least recently focused. Workspaces that haven't been focused yet go last
+@MainActor var workspacesByRecency: [Workspace] {
+    var result = [focus.workspace]
+    if let prevFocusedWorkspace, !result.contains(prevFocusedWorkspace) { result.append(prevFocusedWorkspace) }
+    let all = Workspace.all
+    let recent = focusedWorkspaceNames.compactMap { name in all.first { $0.name == name } }
+    for workspace in recent + all where !result.contains(workspace) {
+        result.append(workspace)
+    }
+    return result
+}
+
 // Used by focus-back-and-forth
 @MainActor private var _prevFocus: FrozenFocus? = nil
 @MainActor var prevFocus: LiveFocus? { _prevFocus?.live.takeIf { $0 != focus } }
@@ -137,6 +152,8 @@ extension Workspace {
     }
     if frozenFocus.workspaceName != _lastKnownFocus.workspaceName {
         _prevFocusedWorkspaceName = _lastKnownFocus.workspaceName
+        focusedWorkspaceNames.pushOrRaise(_lastKnownFocus.workspaceName)
+        focusedWorkspaceNames.pushOrRaise(frozenFocus.workspaceName)
         hasFocusedWorkspaceChanged = true
     }
     if frozenFocus.monitorId_oneBased != _lastKnownFocus.monitorId_oneBased {

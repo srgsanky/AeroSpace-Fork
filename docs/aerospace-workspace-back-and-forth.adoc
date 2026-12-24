@@ -24,7 +24,7 @@ Because unlike windows, workspaces can not be "closed".
 Workspaces are name-addressable objects.
 They are created and destroyed on the fly.
 
-Also see: <<focus-back-and-forth, focus-back-and-forth>>
+Also see: <<focus-back-and-forth, focus-back-and-forth>>, <<workspace-switcher, workspace-switcher>>
 // end::body[]
 
 // =========================================================== Options

@@ -106,6 +106,8 @@ extension CmdArgs {
                 command = WorkspaceCommand(args: self as! WorkspaceCmdArgs)
             case .workspaceBackAndForth:
                 command = WorkspaceBackAndForthCommand(args: self as! WorkspaceBackAndForthCmdArgs)
+            case .workspaceSwitcher:
+                command = WorkspaceSwitcherCommand(args: self as! WorkspaceSwitcherCmdArgs)
         }
         check(command.info == Self.info)
         return .cmd(command)

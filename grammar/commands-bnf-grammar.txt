@@ -114,6 +114,8 @@ aerospace -h;
 
     | workspace-back-and-forth
 
+    | workspace-switcher
+
     | list-apps [--macos-native-hidden [no] | --format <output_format> | --count | --json]...
 
     | list-exec-env-vars

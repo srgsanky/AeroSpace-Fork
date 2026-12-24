@@ -51,6 +51,7 @@ struct ReloadConfigResult {
     if parseResult.allowReloadConfig && !args.dryRun {
         TrayMenuModel.shared.lastReloadConfigContainedWarnings = containsWarnings
         await StashPickerController.shared.dismissIfOpen()
+        WorkspaceSwitcherController.shared.close()
         resetHotKeys()
         config = parseResult.config
         configUrl = result.configUrl

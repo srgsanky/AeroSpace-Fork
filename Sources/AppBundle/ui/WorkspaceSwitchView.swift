@@ -263,7 +263,7 @@ struct WorkspaceSwitchView: View {
             }
             if let focusedApp {
                 HStack(spacing: 10) {
-                    icon(of: focusedApp)
+                    FocusedAppIcon(app: focusedApp)
                         .frame(width: 40, height: 40)
                     Text(verbatim: focusedApp.name)
                         .font(.system(size: 20, weight: .medium))
@@ -273,9 +273,12 @@ struct WorkspaceSwitchView: View {
         }
         .frame(width: width)
     }
+}
 
-    @ViewBuilder
-    private func icon(of app: FocusedAppInfo) -> some View {
+struct FocusedAppIcon: View {
+    let app: FocusedAppInfo
+
+    var body: some View {
         if let icon = app.icon {
             Image(nsImage: icon)
                 .resizable()

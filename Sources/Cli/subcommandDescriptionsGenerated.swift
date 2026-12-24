@@ -51,5 +51,6 @@ let subcommandDescriptions = [
     ["  unstash", "Restore a stashed window to tiling"],
     ["  volume", "Manipulate volume"],
     ["  workspace-back-and-forth", "Switch between the focused workspace and previously focused workspace back and forth"],
+    ["  workspace-switcher", "Pick a workspace from the list of recently focused workspaces"],
     ["  workspace", "Focus the specified workspace"],
 ]

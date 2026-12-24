@@ -2,6 +2,23 @@
 
 The active custom bindings are configured in `~/.config/aerospace/aerospace.toml` under `[mode.main.binding]`.
 
+## Workspace switcher
+
+Hold <kbd>⌥ Option</kbd> and press <kbd>Tab</kbd> to list workspaces from the most to the least recently used, with icons of the apps in each one. Apps that have only stashed windows, or are hidden by macOS, are dimmed. The previous workspace is selected first, so a quick <kbd>⌥ Option</kbd> + <kbd>Tab</kbd> switches back and forth without showing the list.
+
+| Key (while holding <kbd>⌥ Option</kbd>) | Action |
+| --- | --- |
+| <kbd>Tab</kbd>, <kbd>J</kbd>, or <kbd>↓</kbd> | Select the next workspace. |
+| <kbd>⇧ Shift</kbd> + <kbd>Tab</kbd>, <kbd>K</kbd>, or <kbd>↑</kbd> | Select the previous workspace. |
+| Release <kbd>⌥ Option</kbd>, or press <kbd>Enter</kbd> | Switch to the selected workspace. |
+| <kbd>Esc</kbd> | Close the switcher without switching. |
+
+It's bound in the repository default config. To use it in a custom config, replace the `alt-tab` binding under `[mode.main.binding]`:
+
+```toml
+alt-tab = 'workspace-switcher'
+```
+
 ## Monitors
 
 To swap the focused workspace with the active workspace on another monitor, press and release <kbd>⌃ Control</kbd> + <kbd>⇧ Shift</kbd> + <kbd>Tab</kbd>, then press a direction key:

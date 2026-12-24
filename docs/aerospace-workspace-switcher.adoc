@@ -1,0 +1,52 @@
+= aerospace-workspace-switcher(1)
+include::util/man-attributes.adoc[]
+:manname: aerospace-workspace-switcher
+// tag::purpose[]
+:manpurpose: Pick a workspace from the list of recently focused workspaces
+// end::purpose[]
+
+// =========================================================== Synopsis
+== Synopsis
+[verse]
+// tag::synopsis[]
+aerospace workspace-switcher [-h|--help]
+
+// end::synopsis[]
+
+// =========================================================== Description
+== Description
+
+// tag::body[]
+{manpurpose}
+
+The command is supposed to be bound to a hotkey with `alt`, `cmd`, or `ctrl` modifier. For example, `alt-tab`.
+The switcher stays open while the modifier is held. Release the modifier to focus the selected workspace.
+
+Workspaces are listed from the most to the least recently focused.
+The previously focused workspace is selected initially, so pressing and releasing the hotkey is the same as `workspace-back-and-forth`.
+Empty workspaces are listed only if they are visible or previously focused.
+
+Every workspace shows icons of the apps that have windows in it.
+Icons are dimmed for apps that have only stashed windows or are hidden by macOS.
+Minimized windows don't belong to any workspace, so they are not shown.
+
+While the modifier is held:
+
+* The hotkey itself, `tab`, `j`, or Down Arrow selects the next workspace
+* `shift-tab`, `k`, or Up Arrow selects the previous workspace
+* Enter focuses the selected workspace right away
+* Escape closes the switcher without switching
+* Any other AeroSpace binding closes the switcher and runs as usual
+
+If no modifier is held when the command is run, the previously focused workspace is focused right away.
+
+Also see: <<workspace-back-and-forth, workspace-back-and-forth>>, <<stash, stash>>
+// end::body[]
+
+// =========================================================== Options
+include::util/conditional-options-header.adoc[]
+
+-h, --help:: Print help
+
+// =========================================================== Footer
+include::util/man-footer.adoc[]
