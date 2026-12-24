@@ -150,10 +150,20 @@ final class WorkspaceSwitcherCommandTest: XCTestCase {
         }
     }
 
-    func testPanelDoesNotOutgrowScreen() {
-        let entries = (1 ... 50).map { WorkspaceSwitcherEntry(workspaceName: "\($0)", windows: []) }
-        let layout = WorkspaceSwitcherLayout(entries, in: CGSize(width: 1280, height: 700))
-        XCTAssertLessThan(layout.size.height, 700)
+    func testRowsShrinkToFitScreen() {
+        func layout(workspaces: Int) -> WorkspaceSwitcherLayout {
+            let entries = (1 ... workspaces).map { WorkspaceSwitcherEntry(workspaceName: "\($0)", windows: []) }
+            return WorkspaceSwitcherLayout(entries, in: CGSize(width: 1280, height: 700))
+        }
+
+        assertEquals(layout(workspaces: 3).scale, 1)
+        assertEquals(layout(workspaces: 3).nameFontSize, WorkspaceSwitchView.workspaceNameFontSize)
+        XCTAssertLessThan(layout(workspaces: 9).scale, 1)
+        for workspaces in [1, 3, 9, 50] {
+            XCTAssertLessThan(layout(workspaces: workspaces).size.height, 700)
+        }
+        // Rows must stay readable. The list scrolls instead
+        assertEquals(layout(workspaces: 50).scale, 0.5)
     }
 
     private func visit(_ workspaces: String...) async {

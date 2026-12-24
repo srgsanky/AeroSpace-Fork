@@ -241,6 +241,8 @@ extension FocusedAppInfo {
 }
 
 struct WorkspaceSwitchView: View {
+    static let workspaceNameFontSize: CGFloat = 56
+
     let workspace: String?
     let focusedApp: FocusedAppInfo?
     let arrangement: SwitchTileArrangement
@@ -257,7 +259,7 @@ struct WorkspaceSwitchView: View {
     var body: some View {
         layout {
             if let workspace {
-                Text("Workspace \(Text(verbatim: workspace).font(.system(size: 56, weight: .semibold)))")
+                Text("Workspace \(Text(verbatim: workspace).font(.system(size: Self.workspaceNameFontSize, weight: .semibold)))")
                     .font(.system(size: 14, weight: .medium))
                     .bannerTile()
             }
