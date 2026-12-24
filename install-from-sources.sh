@@ -29,6 +29,7 @@ fi
 # Override HOMEBREW_CACHE. Otherwise, homebrew refuses to "redownload" the snapshot file
 # Maybe there is a better way, I don't know
 rm -rf /tmp/aerospace-from-sources-brew-cache
-HOMEBREW_CACHE=/tmp/aerospace-from-sources-brew-cache "$brew_install_path" ./.release/aerospace-dev.rb
+# --no-ask: 'brew uninstall' above revokes the trust in the cask. Otherwise, homebrew asks to trust it again on every run
+HOMEBREW_CACHE=/tmp/aerospace-from-sources-brew-cache "$brew_install_path" --no-ask ./.release/aerospace-dev.rb
 
 rm -rf "$(brew --prefix)/Library/Taps/aerospace-dev-user" # Compatibility. Drop after a while
