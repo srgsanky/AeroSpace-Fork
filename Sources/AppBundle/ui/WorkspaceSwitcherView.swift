@@ -404,13 +404,13 @@ private struct WorkspaceSwitcherRow: View {
                     FocusedAppIcon(app: app.info)
                         .frame(width: layout.iconSize, height: layout.iconSize)
                         .opacity(app.isHidden ? 0.4 : 1)
-                    if isSelected {
-                        Text(verbatim: app.info.name)
-                            .font(.system(size: layout.appNameFontSize))
-                            .foregroundStyle(app.isHidden ? .secondary : .primary)
-                            .lineLimit(1)
-                            .padding(.horizontal, 2)
-                    }
+                    // Always takes up the space. Otherwise, the icons would move when the selection changes
+                    Text(verbatim: app.info.name)
+                        .font(.system(size: layout.appNameFontSize))
+                        .foregroundStyle(app.isHidden ? .secondary : .primary)
+                        .lineLimit(1)
+                        .padding(.horizontal, 2)
+                        .opacity(isSelected ? 1 : 0)
                 }
                 .frame(width: layout.appWidth)
             }
