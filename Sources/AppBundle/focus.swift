@@ -101,6 +101,9 @@ extension Workspace {
 }
 
 @MainActor private var _lastKnownFocus: FrozenFocus = _focus
+/// Unlike _lastKnownFocus, it's also tracked during startup. Otherwise, the first refresh after startup would announce
+/// the window that has been focused all along
+@MainActor private var _lastKnownFocusedWindowId: UInt32? = nil
 
 // Used by workspace-back-and-forth
 @MainActor var _prevFocusedWorkspaceName: String? = nil {
@@ -118,11 +121,13 @@ extension Workspace {
 @MainActor private var onFocusChangedRecursionGuard = false
 // Should be called in refreshSession
 @MainActor func checkOnFocusChangedCallbacks_nonCancellable() async {
+    let focus = focus
+    let frozenFocus = focus.frozen
+    let hasFocusedWindowChanged = frozenFocus.windowId != _lastKnownFocusedWindowId
+    _lastKnownFocusedWindowId = frozenFocus.windowId
     if refreshSessionEvent?.isStartup == true {
         return
     }
-    let focus = focus
-    let frozenFocus = focus.frozen
     var hasFocusChanged = false
     var hasFocusedWorkspaceChanged = false
     var hasFocusedMonitorChanged = false
@@ -138,6 +143,14 @@ extension Workspace {
         hasFocusedMonitorChanged = true
     }
     _lastKnownFocus = frozenFocus
+
+    if !isUnitTest {
+        if hasFocusedWorkspaceChanged {
+            WorkspaceSwitchPanel.shared.showWorkspace(focus)
+        } else if hasFocusedWindowChanged {
+            WorkspaceSwitchPanel.shared.showFocusedApp(focus)
+        }
+    }
 
     if onFocusChangedRecursionGuard { return }
     onFocusChangedRecursionGuard = true
@@ -170,9 +183,6 @@ extension Workspace {
 }
 
 @MainActor private func onWorkspaceChanged(_ oldWorkspace: String, _ newWorkspace: String, _ focus: LiveFocus) {
-    if !isUnitTest {
-        WorkspaceSwitchPanel.shared.show(workspace: newWorkspace, on: focus.workspace.workspaceMonitor)
-    }
     broadcastEvent(.workspaceChanged(
         workspace: newWorkspace,
         prevWorkspace: oldWorkspace,

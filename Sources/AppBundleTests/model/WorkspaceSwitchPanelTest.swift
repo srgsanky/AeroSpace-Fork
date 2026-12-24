@@ -29,7 +29,7 @@ final class WorkspaceSwitchPanelTest: XCTestCase {
 
     func testWorkspaceIdentifiersFitAtFourTimesTheLabelFontSize() {
         for workspace in ["1", "5", "8", "10", "A", "b"] {
-            let controller = WorkspaceSwitchPanel.makeContentController(workspace: workspace, maxWidth: 760)
+            let controller = WorkspaceSwitchPanel.makeContentController(workspace: workspace, focusedApp: nil, maxWidth: 760)
             let size = controller.sizeThatFits(in: CGSize(width: 760, height: CGFloat.greatestFiniteMagnitude))
             let text = NSMutableAttributedString(string: "Workspace ", attributes: [
                 .font: NSFont.systemFont(ofSize: 14, weight: .medium),
@@ -45,7 +45,7 @@ final class WorkspaceSwitchPanelTest: XCTestCase {
 
     func testReplacingNarrowerBannerKeepsNumericLabelsOnOneLine() {
         for workspace in (1 ... 10).map(String.init) {
-            let controller = WorkspaceSwitchPanel.makeContentController(workspace: workspace, maxWidth: 760)
+            let controller = WorkspaceSwitchPanel.makeContentController(workspace: workspace, focusedApp: nil, maxWidth: 760)
             let size = controller.sizeThatFits(in: CGSize(width: 120, height: CGFloat.greatestFiniteMagnitude))
 
             XCTAssertEqual(ceil(size.height), ceil(controller.preferredContentSize.height), "Workspace \(workspace) must not wrap at the previous banner's width")
@@ -54,12 +54,53 @@ final class WorkspaceSwitchPanelTest: XCTestCase {
     }
 
     func testLongNamesWrapInsteadOfTruncating() {
-        let controller = WorkspaceSwitchPanel.makeContentController(workspace: "research-and-development-planning", maxWidth: 200)
+        let controller = WorkspaceSwitchPanel.makeContentController(workspace: "research-and-development-planning", focusedApp: nil, maxWidth: 200)
         let size = controller.sizeThatFits(in: CGSize(width: 200, height: CGFloat.greatestFiniteMagnitude))
 
-        let shortLabel = WorkspaceSwitchPanel.makeContentController(workspace: "A", maxWidth: 200)
+        let shortLabel = WorkspaceSwitchPanel.makeContentController(workspace: "A", focusedApp: nil, maxWidth: 200)
         XCTAssertLessThanOrEqual(size.width, 200)
         XCTAssertGreaterThan(size.height, shortLabel.preferredContentSize.height)
+    }
+
+    func testFocusedAppTileIsStackedBelowWorkspaceTile() {
+        let workspaceOnly = WorkspaceSwitchPanel.makeContentController(workspace: "1", focusedApp: nil, maxWidth: 760)
+        let shortName = WorkspaceSwitchPanel.makeContentController(
+            workspace: "1",
+            focusedApp: FocusedAppInfo(name: "A", icon: nil),
+            maxWidth: 760,
+        )
+        let longName = WorkspaceSwitchPanel.makeContentController(
+            workspace: "1",
+            focusedApp: FocusedAppInfo(name: "An application with a long name", icon: nil),
+            maxWidth: 760,
+        )
+
+        // 8 spacing + 40 icon + 24 vertical padding
+        XCTAssertEqual(shortName.preferredContentSize.height, workspaceOnly.preferredContentSize.height + 72, accuracy: 1)
+        XCTAssertEqual(shortName.preferredContentSize.width, workspaceOnly.preferredContentSize.width, accuracy: 1)
+        XCTAssertEqual(longName.preferredContentSize.height, shortName.preferredContentSize.height, accuracy: 1)
+        XCTAssertGreaterThan(longName.preferredContentSize.width, workspaceOnly.preferredContentSize.width)
+    }
+
+    func testFocusedAppTileWithoutWorkspaceTile() {
+        let app = FocusedAppInfo(name: "Finder", icon: nil)
+        let controller = WorkspaceSwitchPanel.makeContentController(workspace: nil, focusedApp: app, maxWidth: 760)
+
+        // 40 icon + 24 vertical padding
+        XCTAssertEqual(controller.preferredContentSize.height, 64, accuracy: 1)
+    }
+
+    func testFocusedAppTileKeepsItsSizeWhenReplacingNarrowerBanner() {
+        let app = FocusedAppInfo(name: "Visual Studio Code", icon: nil)
+        let controller = WorkspaceSwitchPanel.makeContentController(workspace: "1", focusedApp: app, maxWidth: 760)
+        let size = controller.sizeThatFits(in: CGSize(width: 120, height: CGFloat.greatestFiniteMagnitude))
+
+        XCTAssertEqual(ceil(size.height), ceil(controller.preferredContentSize.height))
+        XCTAssertGreaterThanOrEqual(size.width, controller.preferredContentSize.width)
+    }
+
+    func testFocusedAppInfoFromApp() {
+        XCTAssertEqual(FocusedAppInfo(TestApp.shared).name, "bobko.AeroSpace.test-app")
     }
 
     func testPanelSizeRoundsUpToAvoidClippingText() {
