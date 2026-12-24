@@ -2,7 +2,7 @@
 
 Use the repository's `build-and-install-local.sh` helper to build the committed checkout, sign it, and install it as the Homebrew cask `aerospace-dev`.
 
-> **Warning:** Installing the local build uninstalls any Homebrew-installed `aerospace` or `aerospace-dev` cask. Quit and relaunch AeroSpace after installation so the new binary is running.
+> **Warning:** Installing the local build uninstalls any Homebrew-installed `aerospace` or `aerospace-dev` cask. The helper then restarts AeroSpace so the new binary is running, which can change which workspace your windows are on.
 
 ## One-time setup
 
@@ -111,13 +111,9 @@ brew trust --formula nikitabobko/tap/brew-install-path
 ./build-and-install-local.sh
 ```
 
-## Relaunch and verify
+After a successful installation, the script quits the running AeroSpace and opens the new one. It disables AeroSpace before quitting it, which brings back the windows of invisible workspaces, stashed windows, and the built-in display. If the build or the installation fails, the running AeroSpace is left alone.
 
-Quit AeroSpace from its menu-bar icon, then launch the newly installed app:
-
-```bash
-open /Applications/AeroSpace.app
-```
+## Verify
 
 Verify the CLI and compare its commit hash with the checkout you built:
 
@@ -205,4 +201,8 @@ This result normally indicates a certificate, private-key, or trust-setting prob
 
 ### The old version is still running
 
-Replacing `/Applications/AeroSpace.app` does not replace an already-running process. Quit AeroSpace completely and reopen it before testing the new command or binding.
+Replacing `/Applications/AeroSpace.app` does not replace an already-running process. The helper restarts AeroSpace automatically, but it leaves an AeroSpace that doesn't respond running, because stopping it could leave windows off-screen. If the helper reports that AeroSpace didn't respond or didn't quit, quit it from its menu-bar icon and reopen it:
+
+```bash
+open /Applications/AeroSpace.app
+```

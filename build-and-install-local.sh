@@ -37,7 +37,8 @@ usage() {
     cat <<'EOF'
 Usage: ./build-and-install-local.sh [--dont-rebuild]
 
-Build and install the committed checkout as the Homebrew cask aerospace-dev.
+Build and install the committed checkout as the Homebrew cask aerospace-dev,
+then quit the running AeroSpace and open the new one.
 Missing Homebrew build dependencies are installed automatically.
 
 Options:
@@ -148,6 +149,41 @@ select_full_xcode() {
     fail "full Xcode is required but was not found. Install Xcode from the App Store, then rerun this script."
 }
 
+aerospace_app_path=/Applications/AeroSpace.app
+aerospace_process_name=AeroSpace
+aerospace_cli="$brew_prefix/bin/aerospace"
+
+is_aerospace_running() {
+    # -a: AeroSpace may be an ancestor of this script if it launched the terminal
+    pgrep -a -x -U "$UID" "$aerospace_process_name" >/dev/null
+}
+
+quit_running_aerospace() {
+    is_aerospace_running || return 0
+    echo "Quitting the running AeroSpace..."
+
+    # AeroSpace cleans up only when it's quit from its own menu. Disable it first to bring back the
+    # windows of invisible workspaces, stashed windows, and the built-in display.
+    "$aerospace_cli" enable off || \
+        fail "the new build is installed, but the running AeroSpace didn't respond. Quit it from its menu bar icon, then run: open $aerospace_app_path"
+    sleep 2 # Windows keep moving for a moment after the command returns
+
+    pkill -a -x -U "$UID" "$aerospace_process_name" || true
+    for ((i = 0; i < 50; i++)); do
+        is_aerospace_running || return 0
+        sleep 0.1
+    done
+    "$aerospace_cli" enable on || true
+    fail "the new build is installed, but the running AeroSpace didn't quit. Quit it from its menu bar icon, then run: open $aerospace_app_path"
+}
+
+open_aerospace() {
+    echo "Opening the new AeroSpace..."
+    # `open` passes its environment to the app, and AeroSpace passes it on to everything it launches.
+    # Start from the login environment to keep DEVELOPER_DIR, PATH, etc. of this script out of it.
+    env -i /usr/bin/open "$aerospace_app_path"
+}
+
 if ((rebuild)); then
     if [[ -n "$(git status --porcelain)" ]]; then
         git status --short >&2
@@ -185,7 +221,8 @@ fi
 cat <<'EOF'
 
 Building and installing the local AeroSpace checkout.
-Warning: this replaces any Homebrew-installed aerospace or aerospace-dev cask.
+Warning: this replaces any Homebrew-installed aerospace or aerospace-dev cask,
+and restarts AeroSpace, which can change which workspace your windows are on.
 EOF
 
 if ((rebuild)); then
@@ -194,11 +231,13 @@ else
     ./install-from-sources.sh --dont-rebuild
 fi
 
+echo
+quit_running_aerospace
+open_aerospace
+
 cat <<'EOF'
 
 Local AeroSpace installation complete.
-Quit the currently running AeroSpace, then run:
-  open /Applications/AeroSpace.app
 
 If macOS does not allow it to manage windows, remove and re-add AeroSpace in:
   System Settings > Privacy & Security > Accessibility
