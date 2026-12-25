@@ -80,12 +80,18 @@ final class WorkspaceSwitchPanelTest: XCTestCase {
     }
 
     func testTilesInRow() {
-        let app = FocusedAppInfo(name: "Finder", icon: nil)
+        let app = FocusedAppInfo(name: "ChatGPT", icon: nil)
         let workspaceTile = WorkspaceSwitchPanel.makeContentController(workspace: "1", focusedApp: nil, maxWidth: 760).preferredContentSize
         let appTile = WorkspaceSwitchPanel.makeContentController(workspace: nil, focusedApp: app, maxWidth: 760).preferredContentSize
-        let row = WorkspaceSwitchPanel.makeContentController(workspace: "1", focusedApp: app, arrangement: .row, maxWidth: 760).preferredContentSize
+        let combinedWidth = workspaceTile.width + 8 + appTile.width
+        let row = WorkspaceSwitchPanel.makeContentController(
+            workspace: "1",
+            focusedApp: app,
+            arrangement: .row,
+            maxWidth: ceil(combinedWidth),
+        ).preferredContentSize
 
-        XCTAssertEqual(row.width, workspaceTile.width + 8 + appTile.width, accuracy: 1)
+        XCTAssertEqual(row.width, combinedWidth, accuracy: 1)
         XCTAssertEqual(row.height, workspaceTile.height, accuracy: 1)
     }
 
@@ -150,6 +156,16 @@ final class WorkspaceSwitchPanelTest: XCTestCase {
 
         // 40 icon + 24 vertical padding
         XCTAssertEqual(controller.preferredContentSize.height, 64, accuracy: 1)
+    }
+
+    func testFocusedAppTileStaysOnOneLineAtNarrowWidth() {
+        let app = FocusedAppInfo(name: "ChatGPT", icon: nil)
+        let ideal = WorkspaceSwitchPanel.makeContentController(workspace: nil, focusedApp: app, maxWidth: 760).preferredContentSize
+        let maxWidth = floor(ideal.width) - 8
+        let narrow = WorkspaceSwitchPanel.makeContentController(workspace: nil, focusedApp: app, maxWidth: maxWidth).preferredContentSize
+
+        XCTAssertEqual(narrow.width, maxWidth, accuracy: 1)
+        XCTAssertEqual(narrow.height, ideal.height, accuracy: 1)
     }
 
     func testFocusedAppTileKeepsItsSizeWhenReplacingNarrowerBanner() {

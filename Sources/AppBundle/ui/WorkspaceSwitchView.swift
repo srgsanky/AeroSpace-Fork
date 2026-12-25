@@ -269,8 +269,11 @@ struct WorkspaceSwitchView: View {
                         .frame(width: 40, height: 40)
                     Text(verbatim: focusedApp.name)
                         .font(.system(size: 20, weight: .medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                 }
                 .bannerTile()
+                .layoutPriority(1)
             }
         }
         .frame(width: width)
